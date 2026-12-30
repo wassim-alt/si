@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QUIZ • ANALYSE FONCTIONNELLE (SI)</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            atelier: {
+              card: '#e8eaed',
+              surface: '#eef0f3',
+              tile: '#f8f9fb',
+              ink: '#18222f',
+              muted: '#5b6573',
+              royal: '#1d29d6',
+              royalHover: '#2533e8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Fond extérieur atelier / ingénierie industrielle flouté et assombri */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: #18222f;
+      background-color: #1e252e;
+      overflow-x: hidden;
+    }
+
+    .workshop-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        linear-gradient(135deg, rgba(16, 22, 30, 0.66) 0%, rgba(28, 36, 48, 0.55) 55%, rgba(15, 20, 28, 0.74) 100%),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0px, rgba(255, 255, 255, 0.04) 2px, transparent 2px, transparent 96px),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 1px, transparent 1px, transparent 48px),
+        radial-gradient(circle at 18% 22%, rgba(148, 163, 184, 0.35), transparent 48%),
+        radial-gradient(circle at 85% 78%, rgba(37, 51, 232, 0.22), transparent 52%),
+        linear-gradient(180deg, #4b5563 0%, #333b46 50%, #232931 100%);
+      filter: blur(2px);
+      transform: scale(1.03);
+    }
+
+    /* Éléments mécaniques d'arrière-plan en SVG flouté */
+    .workshop-machinery {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.28;
+      filter: blur(5px);
+    }
+
+    /* Carte flottante principale style frosted light */
+    .frosted-card {
+      background: linear-gradient(160deg, rgba(242, 244, 247, 0.92) 0%, rgba(232, 234, 237, 0.9) 100%);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow:
+        0 30px 70px rgba(8, 13, 22, 0.42),
+        0 8px 24px rgba(15, 23, 42, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    /* Tuiles secondaires claires */
+    .frosted-tile {
+      background: rgba(248, 249, 251, 0.78);
+      border: 1px solid rgba(24, 34, 47, 0.09);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    /* Cadran orbital supérieur gauche */
+    .orbital-dial {
+      background: rgba(248, 249, 251, 0.92);
+      border: 1.5px solid rgba(29, 41, 214, 0.42);
+      box-shadow:
+        0 10px 26px rgba(15, 23, 42, 0.12),
+        inset 0 0 0 4px rgba(255, 255, 255, 0.75);
+    }
+
+    /* Barre de contrôle flottante inférieure */
+    .floating-pill {
+      background: rgba(244, 246, 249, 0.9);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.82);
+      box-shadow: 0 14px 36px rgba(9, 14, 24, 0.32);
+    }
+
+    /* Bouton primaire bleu royal électrique */
+    .btn-royal {
+      background-color: #1d29d6;
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(29, 41, 214, 0.28);
+      transition: all 0.2s ease;
+    }
+    .btn-royal:hover:not(:disabled) {
+      background-color: #2533e8;
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px rgba(29, 41, 214, 0.36);
+    }
+    .btn-royal:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Boutons d'options */
+    .option-card {
+      background: rgba(248, 249, 251, 0.82);
+      border: 1px solid rgba(24, 34, 47, 0.11);
+      transition: all 0.18s ease;
+    }
+    .option-card:hover:not(:disabled) {
+      border-color: rgba(29, 41, 214, 0.55);
+      background: rgba(255, 255, 255, 0.96);
+      transform: translateX(3px);
+    }
+    .option-card.is-correct {
+      border-color: #059669 !important;
+      background: rgba(209, 250, 229, 0.85) !important;
+    }
+    .option-card.is-incorrect {
+      border-color: #dc2626 !important;
+      background: rgba(254, 226, 226, 0.85) !important;
+    }
+    .option-card.is-dimmed {
+      opacity: 0.55;
+    }
+
+    /* Animation d'apparition douce */
+    .slide-fade {
+      animation: slideFade 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @keyframes slideFade {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Scrollbar discret */
+    .light-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .light-scroll::-webkit-scrollbar-track {
+      background: rgba(24, 34, 47, 0.05);
+      border-radius: 999px;
+    }
+    .light-scroll::-webkit-scrollbar-thumb {
+      background: rgba(29, 41, 214, 0.3);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative">
+
+  <!-- Fond Atelier Flouté -->
+  <div class="workshop-backdrop" aria-hidden="true"></div>
+  <svg class="workshop-machinery w-full h-full" viewBox="0 0 1200 800" fill="none" aria-hidden="true">
+    <rect x="40" y="60" width="380" height="680" rx="18" stroke="#cbd5e1" stroke-width="3" />
+    <circle cx="1020" cy="540" r="190" stroke="#94a3b8" stroke-width="14" stroke-dasharray="28 18" />
+    <circle cx="1020" cy="540" r="120" stroke="#e2e8f0" stroke-width="6" />
+    <line x1="0" y1="220" x2="1200" y2="220" stroke="#94a3b8" stroke-width="2" />
+    <rect x="780" y="90" width="320" height="210" rx="12" stroke="#cbd5e1" stroke-width="2" />
+  </svg>
+
+  <!-- Barre de progression supérieure discrète -->
+  <div class="fixed top-0 left-0 right-0 h-1 bg-slate-900/35 z-50">
+    <div id="top-progress" class="h-full w-0 bg-[#1d29d6] transition-all duration-300"></div>
+  </div>
+
+  <!-- Conteneur Principal -->
+  <main class="relative z-10 flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 pt-6 sm:pt-10 pb-28 flex items-center justify-center">
+
+    <!-- Carte Flottante Claire -->
+    <section id="main-card" class="frosted-card w-full rounded-[28px] sm:rounded-[34px] px-5 sm:px-12 pt-7 sm:pt-10 pb-7 sm:pb-10 relative slide-fade">
+
+      <!-- En-tête : Cadran Orbital Gauche + Pastille Catégorie -->
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6 sm:mb-8">
+        <div class="flex items-center gap-4">
+          <!-- Cadran orbital circulaire -->
+          <div class="orbital-dial relative w-20 h-20 sm:w-24 sm:h-24 rounded-full flex flex-col items-center justify-center shrink-0">
+            <svg id="dial-ticks" class="absolute inset-0 w-full h-full" viewBox="0 0 100 100" aria-hidden="true"></svg>
+            <span id="dial-number" class="relative z-10 font-mono text-xl sm:text-2xl font-bold tracking-tight text-[#18222f] leading-none">00</span>
+            <span id="dial-label" class="relative z-10 font-mono text-[9px] sm:text-[10px] tracking-[0.16em] uppercase text-[#5b6573] mt-1 font-semibold">ACCUEIL</span>
+          </div>
+
+          <!-- Pastille catégorie avec point bleu -->
+          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#f8f9fb]/90 border border-[#18222f]/10 shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-[#1d29d6]"></span>
+            <span id="category-pill" class="font-mono text-[11px] sm:text-xs font-semibold tracking-[0.12em] uppercase text-[#18222f]">
+              SCIENCES DE L'INGÉNIEUR • ANALYSE FONCTIONNELLE
+            </span>
+          </div>
+        </div>
+
+        <!-- Indicateur de score compact -->
+        <div class="frosted-tile rounded-full px-4 py-1.5 flex items-center gap-2">
+          <span class="font-mono text-[11px] uppercase tracking-wider text-[#5b6573]">Score</span>
+          <span id="live-score" class="font-mono text-sm font-bold text-[#1d29d6]">0 / 10</span>
+        </div>
+      </div>
+
+      <!-- ÉCRAN 0 : ACCUEIL -->
+      <div id="view-cover" class="space-y-6">
+        <div>
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#18222f] leading-[1.08]">
+            Quiz d'<span class="text-[#1d29d6]">Analyse Fonctionnelle</span>
+          </h1>
+          <p class="mt-3 text-sm sm:text-lg text-[#5b6573] max-w-3xl leading-relaxed">
+            Évaluation interactive en 10 questions sur la <span class="text-[#18222f] font-medium">Bête à cornes</span>, le diagramme <span class="text-[#18222f] font-medium">Pieuvre (APTE)</span>, les fonctions <span class="text-[#18222f] font-medium">FP / FC</span>, le <span class="text-[#18222f] font-medium">CdCF</span>, <span class="text-[#18222f] font-medium">FAST</span>, <span class="text-[#18222f] font-medium">SADT</span> et le diagnostic technique sur des systèmes variés.
+          </p>
+        </div>
+
+        <!-- Cartes secondaires d'aperçu -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div class="frosted-tile rounded-2xl p-4">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-[#5b6573] font-semibold">Systèmes étudiés</div>
+            <div class="mt-1 text-sm font-semibold text-[#18222f]">Portail, Drone, Robot, Store, Cafetière, Trottinette</div>
+          </div>
+          <div class="frosted-tile rounded-2xl p-4">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-[#5b6573] font-semibold">Format</div>
+            <div class="mt-1 text-sm font-semibold text-[#18222f]">10 QCM • Feedback immédiat • Plan rapide</div>
+          </div>
+          <div class="frosted-tile rounded-2xl p-4">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-[#5b6573] font-semibold">Objectif</div>
+            <div class="mt-1 text-sm font-semibold text-[#18222f]">Maîtrise externe &amp; interne (SI)</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <button id="btn-start" type="button" class="btn-royal inline-flex items-center gap-2.5 px-6 py-3 rounded-xl text-sm sm:text-base font-semibold cursor-pointer">
+            <span>Démarrer le quiz</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <button id="btn-open-plan-cover" type="button" class="frosted-tile px-5 py-3 rounded-xl text-sm sm:text-base font-semibold text-[#18222f] hover:bg-white transition cursor-pointer">
+            Voir le plan
+          </button>
+        </div>
+      </div>
+
+      <!-- ÉCRAN 1..10 : QUESTION -->
+      <div id="view-question" class="hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="q-system" class="font-mono text-xs font-semibold uppercase tracking-wider text-[#1d29d6]">
+            SYSTÈME : PORTAIL AUTOMATISÉ
+          </span>
+          <span id="q-status-tag" class="font-mono text-xs text-[#5b6573]">Non répondu</span>
+        </div>
+
+        <h2 id="q-text" class="text-xl sm:text-2xl font-bold text-[#18222f] leading-snug"></h2>
+
+        <div id="q-options" class="grid grid-cols-1 gap-3"></div>
+
+        <!-- Feedback technique immédiat -->
+        <div id="q-feedback" class="hidden rounded-2xl p-4 border">
+          <div id="q-feedback-title" class="font-mono text-xs font-bold uppercase tracking-wider mb-1"></div>
+          <p id="q-feedback-text" class="text-sm text-[#18222f] leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- ÉCRAN FINAL : RÉSULTATS & RÉCAPITULATIF -->
+      <div id="view-results" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 frosted-tile rounded-2xl p-5">
+          <div>
+            <div class="font-mono text-xs uppercase tracking-wider text-[#5b6573] font-semibold">Bilan de l'évaluation</div>
+            <h2 id="res-title" class="text-2xl sm:text-3xl font-extrabold text-[#18222f] mt-1"></h2>
+            <p id="res-summary" class="text-sm text-[#5b6573] mt-1"></p>
+          </div>
+          <div class="text-left sm:text-right shrink-0">
+            <div id="res-score" class="font-mono text-3xl sm:text-4xl font-extrabold text-[#1d29d6]">0/10</div>
+            <div id="res-percent" class="font-mono text-xs font-semibold text-[#5b6573]">0%</div>
+          </div>
+        </div>
+
+        <div id="res-recap" class="space-y-2.5 max-h-80 overflow-y-auto pr-1 light-scroll"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <button id="btn-restart" type="button" class="btn-royal inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm sm:text-base font-semibold cursor-pointer">
+            <span>Recommencer</span>
+            <span aria-hidden="true">↻</span>
+          </button>
+          <span class="font-mono text-xs text-[#5b6573]">Utilisez la barre inférieure pour naviguer</span>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Barre de contrôle flottante centrée en bas -->
+  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 floating-pill rounded-2xl px-2.5 sm:px-3.5 py-2 flex items-center gap-1.5 sm:gap-2 max-w-[96vw]" aria-label="Contrôles du quiz">
+    <button id="btn-prev" type="button" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-[#5b6573] hover:text-[#18222f] hover:bg-white/70 transition disabled:opacity-40 cursor-pointer">
+      ← Précédent
+    </button>
+
+    <button id="btn-plan" type="button" class="frosted-tile px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-[#18222f] hover:bg-white transition cursor-pointer">
+      ☰ Plan
+    </button>
+
+    <div id="nav-counter" class="font-mono text-xs sm:text-sm font-semibold text-[#18222f] px-2.5 select-none">
+      0 / 10
+    </div>
+
+    <button id="btn-next" type="button" class="btn-royal px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer">
+      Suivant →
+    </button>
+
+    <button id="btn-fullscreen" type="button" title="Plein écran" aria-label="Basculer le plein écran" class="frosted-tile w-9 h-9 rounded-xl flex items-center justify-center text-[#18222f] hover:bg-white transition cursor-pointer">
+      ⛶
+    </button>
+  </nav>
+
+  <!-- Modal / Tiroir Plan des 10 questions -->
+  <div id="plan-modal" class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="frosted-card w-full max-w-2xl rounded-3xl p-6 space-y-4 slide-fade">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="font-mono text-[11px] uppercase tracking-wider text-[#5b6573] font-semibold">Navigation rapide</div>
+          <h3 class="text-xl font-bold text-[#18222f]">Plan des 10 questions</h3>
+        </div>
+        <button id="btn-close-plan" type="button" class="frosted-tile px-3 py-1.5 rounded-xl text-sm font-semibold text-[#18222f] cursor-pointer">
+          Fermer ✕
+        </button>
+      </div>
+
+      <div id="plan-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[60vh] overflow-y-auto pr-1 light-scroll"></div>
+    </div>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      {
+        category: "BÊTE À CORNES",
+        system: "PORTAIL AUTOMATISÉ",
+        question: "Dans le diagramme « Bête à cornes » d'un portail automatisé, quelle réponse correspond à « Sur quoi agit-il ? »",
+        options: [
+          "Sur les véhicules ou piétons demandant l'accès",
+          "Sur la télécommande radio 433 MHz",
+          "Sur la batterie de secours 12 V",
+          "Sur le compteur électrique du logement"
+        ],
+        correct: 0,
+        explanation: "La matière d'œuvre sur laquelle agit le système est l'élément modifié par son action : ici, le flux de véhicules ou piétons franchissant l'entrée."
+      },
+      {
+        category: "PIEUVRE / APTE",
+        system: "ROBOT ASPIRATEUR",
+        question: "Dans un diagramme Pieuvre (APTE) d'un robot aspirateur, qu'est-ce qui caractérise une Fonction Principale (FP) ?",
+        options: [
+          "Elle relie uniquement le système à la prise secteur",
+          "Elle relie deux éléments du milieu extérieur à travers le système",
+          "Elle fixe la référence commerciale du filtre HEPA",
+          "Elle remplace le cahier des charges fonctionnel"
+        ],
+        correct: 1,
+        explanation: "Une FP justifie l'existence du produit en mettant en relation deux milieux extérieurs via le système (ex. : utilisateur et poussière/sol)."
+      },
+      {
+        category: "FP / FC",
+        system: "DRONE QUADRICOPTÈRE",
+        question: "Pour un drone, l'exigence « Résister à des rafales de vent jusqu'à 35 km/h » correspond à :",
+        options: [
+          "Une Fonction Principale (FP)",
+          "Une solution constructive d'hélice",
+          "Une Fonction Contrainte (FC)",
+          "Une donnée de sortie SADT"
+        ],
+        correct: 2,
+        explanation: "Une FC exprime l'adaptation du système à un seul élément du milieu extérieur (ici l'environnement climatique / vent)."
+      },
+      {
+        category: "CRITÈRES & NIVEAUX",
+        system: "STORE AUTOMATIQUE",
+        question: "Dans le CdCF d'un store automatique, pour « Seuil de repli au vent : 40 km/h », quels sont le critère et le niveau ?",
+        options: [
+          "Critère : 40 km/h — Niveau : store",
+          "Critère : vitesse du vent de repli — Niveau : 40 km/h",
+          "Critère : toile acrylique — Niveau : IP54",
+          "Critère : moteur tubulaire — Niveau : 230 V"
+        ],
+        correct: 1,
+        explanation: "Le critère désigne la grandeur observable ou mesurable ; le niveau fixe la valeur cible, la plage ou la limite attendue."
+      },
+      {
+        category: "FAST",
+        system: "CAFETIÈRE EXPRESSO",
+        question: "En lisant un diagramme FAST de gauche à droite, quelle question relie une fonction à sa solution technique ?",
+        options: [
+          "Pourquoi ?",
+          "Comment ?",
+          "Combien ?",
+          "Où ?"
+        ],
+        correct: 1,
+        explanation: "De gauche à droite, FAST répond à « Comment ? » (comment réaliser la fonction). De droite à gauche, il répond à « Pourquoi ? »."
+      },
+      {
+        category: "SADT / A-0",
+        system: "PORTAIL AUTOMATISÉ",
+        question: "Sur un actigramme SADT (A-0), où se situent l'énergie électrique, les consignes et les réglages ?",
+        options: [
+          "En haut du bloc (données de contrôle)",
+          "À gauche uniquement (matière d'œuvre)",
+          "À droite (valeur ajoutée)",
+          "En dehors du périmètre d'étude"
+        ],
+        correct: 0,
+        explanation: "Les flèches entrant par le haut représentent les données de contrôle (W : énergie, C : configuration, R : réglage, E : exploitation)."
+      },
+      {
+        category: "CHAÎNE FONCTIONNELLE",
+        system: "TROTTINETTE ÉLECTRIQUE",
+        question: "Dans la chaîne d'information et d'énergie d'une trottinette électrique, quel bloc transforme l'énergie électrique en mouvement ?",
+        options: [
+          "Acquérir",
+          "Traiter",
+          "Convertir",
+          "Communiquer"
+        ],
+        correct: 2,
+        explanation: "La chaîne d'énergie comprend Alimenter, Distribuer, Convertir (ex. : moteur brushless) et Transmettre."
+      },
+      {
+        category: "CdCF",
+        system: "ROBOT ASPIRATEUR",
+        question: "Quel élément appartient légitimement à un Cahier des Charges Fonctionnel (CdCF) sans imposer de choix prématuré ?",
+        options: [
+          "« Autonomie ≥ 90 min sur sol dur »",
+          "« Utiliser impérativement le microcontrôleur STM32F401 »",
+          "« Visserie inox M4×12 tête fraisée »",
+          "« Schéma PCB 4 couches »"
+        ],
+        correct: 0,
+        explanation: "Le CdCF énonce des performances et contraintes vérifiables (critères et niveaux) sans figer un composant particulier."
+      },
+      {
+        category: "DIAGNOSTIC",
+        system: "STORE AUTOMATIQUE",
+        question: "Le store s'ouvre normalement mais ne se ferme plus malgré une commande valide : quelle vérification prioriser en analyse fonctionnelle ?",
+        options: [
+          "La fonction « Acquérir / Détecter » (butée haute/basse ou capteur de fin de course)",
+          "La couleur de la notice utilisateur",
+          "Le diagramme Bête à cornes initial",
+          "Le numéro de série du carton"
+        ],
+        correct: 0,
+        explanation: "Un défaut directionnel lié à l'arrêt indique souvent une information manquante ou erronée dans la chaîne d'acquisition/traitement."
+      },
+      {
+        category: "SADT / A-0",
+        system: "DRONE QUADRICOPTÈRE",
+        question: "Pour un drone de cartographie, quelle est la différence entre la matière d'œuvre entrante et sortante sur le bloc A-0 ?",
+        options: [
+          "Aucune, elles sont identiques",
+          "La sortie reflète l'état final / valeur ajoutée (zone cartographiée, données acquises)",
+          "L'entrée est toujours une énergie hydraulique",
+          "La sortie correspond au support d'activité"
+        ],
+        correct: 1,
+        explanation: "Le système modifie l'état de la matière d'œuvre : l'entrée évolue vers une sortie dotée de la valeur ajoutée attendue."
+      }
+    ];
+
+    // -1 = accueil, 0..9 = questions, 10 = résultats
+    let currentIndex = -1;
+    const answers = Array(QUESTIONS.length).fill(null);
+
+    const dialTicks = document.getElementById('dial-ticks');
+    const dialNumber = document.getElementById('dial-number');
+    const dialLabel = document.getElementById('dial-label');
+    const categoryPill = document.getElementById('category-pill');
+    const liveScore = document.getElementById('live-score');
+    const topProgress = document.getElementById('top-progress');
+
+    const viewCover = document.getElementById('view-cover');
+    const viewQuestion = document.getElementById('view-question');
+    const viewResults = document.getElementById('view-results');
+
+    const qSystem = document.getElementById('q-system');
+    const qStatusTag = document.getElementById('q-status-tag');
+    const qText = document.getElementById('q-text');
+    const qOptions = document.getElementById('q-options');
+    const qFeedback = document.getElementById('q-feedback');
+    const qFeedbackTitle = document.getElementById('q-feedback-title');
+    const qFeedbackText = document.getElementById('q-feedback-text');
+
+    const navCounter = document.getElementById('nav-counter');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const btnPlan = document.getElementById('btn-plan');
+    const planModal = document.getElementById('plan-modal');
+    const planGrid = document.getElementById('plan-grid');
+
+    // Graduations du cadran orbital supérieur gauche
+    function buildDialTicks() {
+      let markup = '';
+      for (let i = 0; i < 24; i++) {
+        const angle = (i * 360) / 24;
+        const isMajor = i % 6 === 0;
+        const r1 = isMajor ? 41 : 44;
+        const r2 = 48;
+        const rad = (angle * Math.PI) / 180;
+        const x1 = 50 + r1 * Math.cos(rad);
+        const y1 = 50 + r1 * Math.sin(rad);
+        const x2 = 50 + r2 * Math.cos(rad);
+        const y2 = 50 + r2 * Math.sin(rad);
+        markup += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${isMajor ? '#1d29d6' : '#64748b'}" stroke-width="${isMajor ? '2' : '1'}" opacity="0.65" />`;
+      }
+      dialTicks.innerHTML = markup;
+    }
+
+    function getScore() {
+      return answers.reduce((acc, val, idx) => acc + (val === QUESTIONS[idx].correct ? 1 : 0), 0);
+    }
+
+    function triggerCardAnim() {
+      const card = document.getElementById('main-card');
+      card.classList.remove('slide-fade');
+      void card.offsetWidth;
+      card.classList.add('slide-fade');
+    }
+
+    function render() {
+      const score = getScore();
+      liveScore.textContent = `${score} / ${QUESTIONS.length}`;
+
+      viewCover.classList.add('hidden');
+      viewQuestion.classList.add('hidden');
+      viewResults.classList.add('hidden');
+
+      if (currentIndex === -1) {
+        viewCover.classList.remove('hidden');
+        dialNumber.textContent = '00';
+        dialLabel.textContent = 'ACCUEIL';
+        categoryPill.textContent = "SCIENCES DE L'INGÉNIEUR • ANALYSE FONCTIONNELLE";
+        navCounter.textContent = `0 / ${QUESTIONS.length}`;
+        topProgress.style.width = '0%';
+        btnPrev.disabled = true;
+        btnNext.textContent = 'Commencer →';
+      } else if (currentIndex < QUESTIONS.length) {
+        const q = QUESTIONS[currentIndex];
+        const selected = answers[currentIndex];
+        viewQuestion.classList.remove('hidden');
+
+        dialNumber.textContent = String(currentIndex + 1).padStart(2, '0');
+        dialLabel.textContent = `Q${String(currentIndex + 1).padStart(2, '0')}`;
+        categoryPill.textContent = q.category;
+        navCounter.textContent = `${currentIndex + 1} / ${QUESTIONS.length}`;
+        topProgress.style.width = `${((currentIndex + 1) / QUESTIONS.length) * 100}%`;
+
+        qSystem.textContent = `SYSTÈME : ${q.system}`;
+        qText.textContent = q.question;
+
+        const letters = ['A', 'B', 'C', 'D'];
+        qOptions.innerHTML = '';
+        q.options.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'option-card w-full text-left rounded-2xl p-4 flex items-center gap-3.5 cursor-pointer';
+
+          if (selected !== null) {
+            btn.disabled = true;
+            if (idx === q.correct) btn.classList.add('is-correct');
+            else if (idx === selected) btn.classList.add('is-incorrect');
+            else btn.classList.add('is-dimmed');
+          }
+
+          btn.innerHTML = `
+            <span class="font-mono text-xs font-bold w-7 h-7 rounded-lg bg-white border border-[#18222f]/15 text-[#1d29d6] flex items-center justify-center shrink-0">${letters[idx]}</span>
+            <span class="text-sm sm:text-base font-medium text-[#18222f]">${opt}</span>
+          `;
+          btn.addEventListener('click', () => {
+            answers[currentIndex] = idx;
+            render();
+          });
+          qOptions.appendChild(btn);
+        });
+
+        if (selected !== null) {
+          const ok = selected === q.correct;
+          qStatusTag.textContent = ok ? 'Validée' : 'À revoir';
+          qStatusTag.className = `font-mono text-xs font-semibold ${ok ? 'text-emerald-700' : 'text-red-700'}`;
+          qFeedback.classList.remove('hidden');
+          qFeedback.className = `rounded-2xl p-4 border ${ok ? 'bg-emerald-50/90 border-emerald-300' : 'bg-red-50/90 border-red-300'}`;
+          qFeedbackTitle.textContent = ok ? 'Réponse correcte — Explication technique' : 'Réponse incorrecte — Explication technique';
+          qFeedbackTitle.className = `font-mono text-xs font-bold uppercase tracking-wider mb-1 ${ok ? 'text-emerald-800' : 'text-red-800'}`;
+          qFeedbackText.textContent = q.explanation;
+        } else {
+          qStatusTag.textContent = 'Non répondu';
+          qStatusTag.className = 'font-mono text-xs text-[#5b6573]';
+          qFeedback.classList.add('hidden');
+        }
+
+        btnPrev.disabled = false;
+        btnNext.textContent = currentIndex === QUESTIONS.length - 1 ? 'Bilan →' : 'Suivant →';
+      } else {
+        renderResults(score);
+      }
+    }
+
+    function renderResults(score) {
+      viewResults.classList.remove('hidden');
+      dialNumber.textContent = 'FIN';
+      dialLabel.textContent = 'BILAN';
+      categoryPill.textContent = 'RÉSULTATS & RÉCAPITULATIF';
+      navCounter.textContent = `${QUESTIONS.length} / ${QUESTIONS.length}`;
+      topProgress.style.width = '100%';
+      btnPrev.disabled = false;
+      btnNext.textContent = 'Accueil';
+
+      const pct = Math.round((score / QUESTIONS.length) * 100);
+      document.getElementById('res-score').textContent = `${score}/${QUESTIONS.length}`;
+      document.getElementById('res-percent').textContent = `${pct}%`;
+
+      if (pct >= 80) {
+        document.getElementById('res-title').textContent = 'Excellente maîtrise de l’Analyse Fonctionnelle';
+        document.getElementById('res-summary').textContent = 'Les outils APTE, CdCF, FAST et SADT sont solidement assimilés.';
+      } else if (pct >= 50) {
+        document.getElementById('res-title').textContent = 'Bon niveau, quelques nuances à consolider';
+        document.getElementById('res-summary').textContent = 'Relisez les explications ci-dessous pour distinguer FP/FC et flux SADT.';
+      } else {
+        document.getElementById('res-title').textContent = 'Révision recommandée';
+        document.getElementById('res-summary').textContent = 'Reprenez les questions marquées en rouge via le plan rapide.';
+      }
+
+      const recap = document.getElementById('res-recap');
+      recap.innerHTML = '';
+      QUESTIONS.forEach((q, idx) => {
+        const userAns = answers[idx];
+        const ok = userAns === q.correct;
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = `w-full text-left frosted-tile rounded-2xl p-3.5 border ${ok ? 'border-emerald-400/60' : 'border-red-400/60'} hover:bg-white transition cursor-pointer`;
+        row.innerHTML = `
+          <div class="flex items-center justify-between gap-2 text-xs font-mono mb-1">
+            <span class="text-[#5b6573]">Q${String(idx + 1).padStart(2, '0')} • ${q.category} • ${q.system}</span>
+            <span class="font-bold ${ok ? 'text-emerald-700' : 'text-red-700'}">${ok ? 'CORRECT' : 'INCORRECT'}</span>
+          </div>
+          <div class="text-sm font-semibold text-[#18222f]">${q.question}</div>
+          <div class="text-xs text-[#5b6573] mt-1">
+            Votre réponse : <span class="text-[#18222f] font-medium">${userAns !== null ? q.options[userAns] : 'Sans réponse'}</span>
+            ${!ok ? ` • Attendu : <span class="text-emerald-800 font-semibold">${q.options[q.correct]}</span>` : ''}
+          </div>
+        `;
+        row.addEventListener('click', () => {
+          currentIndex = idx;
+          triggerCardAnim();
+          render();
+        });
+        recap.appendChild(row);
+      });
+    }
+
+    function openPlan() {
+      planGrid.innerHTML = '';
+      QUESTIONS.forEach((q, idx) => {
+        const ans = answers[idx];
+        let badge = 'En attente';
+        let badgeClass = 'text-[#5b6573] bg-slate-200/80';
+        if (ans !== null) {
+          if (ans === q.correct) {
+            badge = 'Correct';
+            badgeClass = 'text-emerald-800 bg-emerald-100';
+          } else {
+            badge = 'Incorrect';
+            badgeClass = 'text-red-800 bg-red-100';
+          }
+        }
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'frosted-tile rounded-xl p-3 text-left hover:bg-white transition cursor-pointer flex flex-col justify-between gap-1.5';
+        item.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-xs font-bold text-[#1d29d6]">Q${String(idx + 1).padStart(2, '0')} • ${q.category}</span>
+            <span class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-full ${badgeClass}">${badge}</span>
+          </div>
+          <div class="text-xs font-medium text-[#18222f] line-clamp-2">${q.question}</div>
+        `;
+        item.addEventListener('click', () => {
+          currentIndex = idx;
+          closePlan();
+          triggerCardAnim();
+          render();
+        });
+        planGrid.appendChild(item);
+      });
+      planModal.classList.remove('hidden');
+    }
+
+    function closePlan() {
+      planModal.classList.add('hidden');
+    }
+
+    document.getElementById('btn-start').addEventListener('click', () => {
+      currentIndex = 0;
+      triggerCardAnim();
+      render();
+    });
+
+    document.getElementById('btn-open-plan-cover').addEventListener('click', openPlan);
+    btnPlan.addEventListener('click', openPlan);
+    document.getElementById('btn-close-plan').addEventListener('click', closePlan);
+    planModal.addEventListener('click', (e) => {
+      if (e.target === planModal) closePlan();
+    });
+
+    btnPrev.addEventListener('click', () => {
+      if (currentIndex > -1) {
+        currentIndex--;
+        triggerCardAnim();
+        render();
+      }
+    });
+
+    btnNext.addEventListener('click', () => {
+      if (currentIndex === -1) currentIndex = 0;
+      else if (currentIndex < QUESTIONS.length) currentIndex++;
+      else currentIndex = -1;
+      triggerCardAnim();
+      render();
+    });
+
+    document.getElementById('btn-restart').addEventListener('click', () => {
+      for (let i = 0; i < answers.length; i++) answers[i] = null;
+      currentIndex = 0;
+      triggerCardAnim();
+      render();
+    });
+
+    document.getElementById('btn-fullscreen').addEventListener('click', () => {
+      try {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.();
+        } else {
+          document.exitFullscreen?.();
+        }
+      } catch (_) {}
+    });
+
+    buildDialTicks();
+    render();
+  </script>
+</body>
+</html>

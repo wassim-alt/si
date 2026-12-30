@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QUIZ • ANALYSE FONCTIONNELLE (SI)</title>
+  <link rel="stylesheet" href="./quiz/quiz.css" />
+</head>
+<body>
+  <div class="workshop-backdrop" aria-hidden="true"></div>
+
+  <div class="top-progress-track">
+    <div id="top-progress" class="top-progress-fill"></div>
+  </div>
+
+  <main class="page-main">
+    <section id="main-card" class="frosted-card slide-fade">
+      <header class="card-header">
+        <div class="header-left">
+          <div class="orbital-dial">
+            <svg id="dial-ticks" class="dial-ticks" viewBox="0 0 100 100" aria-hidden="true"></svg>
+            <span id="dial-number" class="dial-number">00</span>
+            <span id="dial-label" class="dial-label">ACCUEIL</span>
+          </div>
+
+          <div class="category-pill">
+            <span class="status-dot"></span>
+            <span id="category-pill">SCIENCES DE L'INGÉNIEUR • ANALYSE FONCTIONNELLE</span>
+          </div>
+        </div>
+
+        <div class="score-tile">
+          <span class="score-label">Score</span>
+          <span id="live-score" class="score-value">0 / 10</span>
+        </div>
+      </header>
+
+      <!-- ACCUEIL -->
+      <div id="view-cover" class="view-block">
+        <h1 class="cover-title">Quiz d'<span>Analyse Fonctionnelle</span></h1>
+        <p class="cover-desc">
+          Évaluation interactive en 10 questions sur la <strong>Bête à cornes</strong>, le diagramme
+          <strong>Pieuvre (APTE)</strong>, les fonctions <strong>FP / FC</strong>, le
+          <strong>CdCF</strong>, <strong>FAST</strong>, <strong>SADT</strong> et le diagnostic technique.
+        </p>
+
+        <div class="info-grid">
+          <div class="frosted-tile info-card">
+            <div class="info-label">Systèmes étudiés</div>
+            <div class="info-value">Portail, Drone, Robot, Store, Cafetière, Trottinette</div>
+          </div>
+          <div class="frosted-tile info-card">
+            <div class="info-label">Format</div>
+            <div class="info-value">10 QCM • Feedback immédiat • Plan rapide</div>
+          </div>
+          <div class="frosted-tile info-card">
+            <div class="info-label">Objectif</div>
+            <div class="info-value">Maîtrise externe &amp; interne (SI)</div>
+          </div>
+        </div>
+
+        <div class="cover-actions">
+          <button id="btn-start" type="button" class="btn-royal">
+            <span>Démarrer le quiz</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <button id="btn-open-plan-cover" type="button" class="frosted-tile btn-secondary">
+            Voir le plan
+          </button>
+        </div>
+      </div>
+
+      <!-- QUESTION -->
+      <div id="view-question" class="view-block hidden">
+        <div class="question-meta">
+          <span id="q-system" class="q-system">SYSTÈME : PORTAIL AUTOMATISÉ</span>
+          <span id="q-status-tag" class="q-status">Non répondu</span>
+        </div>
+
+        <h2 id="q-text" class="q-text"></h2>
+        <div id="q-options" class="q-options"></div>
+
+        <div id="q-feedback" class="feedback-box hidden">
+          <div id="q-feedback-title" class="feedback-title"></div>
+          <p id="q-feedback-text" class="feedback-text"></p>
+        </div>
+      </div>
+
+      <!-- RÉSULTATS -->
+      <div id="view-results" class="view-block hidden">
+        <div class="frosted-tile results-banner">
+          <div>
+            <div class="results-kicker">Bilan de l'évaluation</div>
+            <h2 id="res-title" class="results-title"></h2>
+            <p id="res-summary" class="results-summary"></p>
+          </div>
+          <div class="results-score-box">
+            <div id="res-score" class="results-score">0/10</div>
+            <div id="res-percent" class="results-percent">0%</div>
+          </div>
+        </div>
+
+        <div id="res-recap" class="results-recap light-scroll"></div>
+
+        <div class="results-actions">
+          <button id="btn-restart" type="button" class="btn-royal">
+            <span>Recommencer</span>
+            <span aria-hidden="true">↻</span>
+          </button>
+          <span class="results-hint">Utilisez la barre inférieure pour naviguer</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="floating-pill" aria-label="Contrôles du quiz">
+    <button id="btn-prev" type="button" class="nav-btn">← Précédent</button>
+    <button id="btn-plan" type="button" class="frosted-tile nav-plan-btn">☰ Plan</button>
+    <div id="nav-counter" class="nav-counter">0 / 10</div>
+    <button id="btn-next" type="button" class="btn-royal nav-next-btn">Suivant →</button>
+    <button id="btn-fullscreen" type="button" title="Plein écran" aria-label="Basculer le plein écran" class="frosted-tile nav-fs-btn">⛶</button>
+  </nav>
+
+  <div id="plan-modal" class="plan-modal hidden" role="dialog" aria-modal="true" aria-labelledby="plan-modal-title">
+    <div class="frosted-card plan-dialog slide-fade">
+      <div class="plan-header">
+        <div>
+          <div class="plan-kicker">Navigation rapide</div>
+          <h3 id="plan-modal-title" class="plan-title">Plan des 10 questions</h3>
+        </div>
+        <button id="btn-close-plan" type="button" class="frosted-tile plan-close-btn">Fermer ✕</button>
+      </div>
+      <div id="plan-grid" class="plan-grid light-scroll"></div>
+    </div>
+  </div>
+
+  <script src="./quiz/quiz.js" defer></script>
+</body>
+</html>
